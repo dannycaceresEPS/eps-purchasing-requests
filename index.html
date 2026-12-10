@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchasing Action Request · Eagle Point Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#2D3A63; --ink:#1c2b49; --ink-soft:#5b6680; --line:#dfe3ea; --grey-bg:#f4f6f9;
+    --surface:#ffffff; --accent:#2D3A63; --gold:#C99A4C; --red:#c0392b; --green:#1e8e5a;
+    --radius:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--grey-bg);color:var(--ink);font-size:14px}
+  header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px}
+  header .brand{font-weight:700;color:var(--navy);font-size:15px}
+  header .sub{color:var(--ink-soft);font-size:13px}
+  main{max-width:760px;margin:24px auto;padding:0 16px 48px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px}
+  h1{font-size:20px;margin:0 0 4px;color:var(--navy)}
+  .lead{color:var(--ink-soft);margin:0 0 4px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 14px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer}
+  .pill:hover{border-color:var(--navy)}
+  .pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .full{grid-column:1/-1}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+  .req{color:var(--red);margin-left:2px}
+  .opt{color:var(--ink-soft);font-weight:400;font-size:12px;margin-left:4px}
+  input[type=text],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;font:inherit;color:var(--ink);background:#fff}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(45,58,99,.18);border-color:var(--navy)}
+  .field.invalid input,.field.invalid select,.field.invalid textarea,.field.invalid .dropzone,.field.invalid .mat-row input{border-color:var(--red)}
+  .err{color:var(--red);font-size:12px;margin-top:5px;display:none}
+  .field.invalid .err{display:block}
+  .hidden{display:none !important}
+  .autocomplete{position:relative}
+  .ac-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 20px -8px rgba(28,43,73,.25);max-height:220px;overflow-y:auto;z-index:20;display:none}
+  .ac-list.open{display:block}
+  .ac-item{padding:9px 12px;cursor:pointer}
+  .ac-item:hover,.ac-item.hl{background:var(--grey-bg)}
+  .ac-empty{padding:9px 12px;font-size:13px;color:var(--ink-soft)}
+  .chip{display:none;align-items:center;justify-content:space-between;background:var(--grey-bg);border-radius:var(--radius);padding:9px 12px;font-weight:600}
+  .chip.active{display:flex}
+  .linkbtn{background:none;border:none;color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+  .mat-row{display:grid;grid-template-columns:1fr 110px 32px;gap:8px;margin-bottom:8px}
+  .mat-row .rm{border:1px solid var(--line);background:#fff;border-radius:var(--radius);cursor:pointer;color:var(--ink-soft);font-size:16px}
+  .mat-head{display:grid;grid-template-columns:1fr 110px 32px;gap:8px;font-size:12px;color:var(--ink-soft);margin-bottom:4px}
+  .addbtn{border:1px dashed var(--line);background:#fff;border-radius:var(--radius);padding:8px 12px;font:inherit;font-weight:600;color:var(--navy);cursor:pointer}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:5px}
+  .dropzone{border:1px dashed var(--line);border-radius:var(--radius);padding:14px;text-align:center;color:var(--ink-soft);cursor:pointer;background:#fff}
+  .files{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .file{display:flex;justify-content:space-between;align-items:center;background:var(--grey-bg);border-radius:6px;padding:6px 10px;font-size:13px}
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+  .btn{background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:16px;display:none}
+  .banner.error{display:block;background:#fdecea;color:var(--red)}
+  .success{text-align:center;padding:40px 24px}
+  .success .num{font-size:28px;font-weight:700;color:var(--navy);margin:8px 0 6px}
+  .success p{color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Eagle Point Solutions</div>
+  <div class="sub">Purchasing Action Request</div>
+</header>
+
+<main>
+  <div id="formView">
+    <div class="card">
+      <h1>Purchasing Action Request</h1>
+      <p class="lead">Use this form for anything you need from Purchasing. Pick the request type first; the form shows only what Purchasing needs for that type.</p>
+    </div>
+
+    <div class="banner" id="banner"></div>
+
+    <div class="card">
+      <h2>Request type <span class="req">*</span></h2>
+      <div class="pills" id="typePills"></div>
+      <div class="field" id="f_requestType"><div class="err">Please pick a request type.</div></div>
+    </div>
+
+    <div class="card hidden" id="detailsCard">
+      <h2>Details</h2>
+      <div class="grid">
+
+        <div class="field full" id="f_requester">
+          <label>Your name <span class="req">*</span></label>
+          <div class="autocomplete">
+            <input type="text" id="requesterSearch" placeholder="Start typing your name…" autocomplete="off">
+            <div class="ac-list" id="acList"></div>
+          </div>
+          <div class="chip" id="requesterChip"><span id="requesterChipName"></span><button type="button" class="linkbtn" id="requesterChange">Change</button></div>
+          <div class="err">Please pick your name from the list.</div>
+        </div>
+
+        <div class="field" data-key="needByDate">
+          <label>Install / Need-By Date</label>
+          <input type="date" id="needByDate">
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field" data-key="reasonCode">
+          <label>Reason Code</label>
+          <select id="reasonCode"></select>
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field" data-key="city">
+          <label>City</label>
+          <select id="city"></select>
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field" data-key="cg">
+          <label>CG#</label>
+          <input type="text" id="cg" placeholder="e.g. 123456">
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field full" data-key="homeAddress">
+          <label>Home Address</label>
+          <input type="text" id="homeAddress" placeholder="Street address">
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field full" data-key="material" id="f_materials">
+          <label>Material (Product / SKU / Color)</label>
+          <div class="mat-head"><span>Product / SKU / Color</span><span id="qtyHead">Qty</span><span></span></div>
+          <div id="matRows"></div>
+          <button type="button" class="addbtn" id="addMat">+ Add material</button>
+          <div class="hint">All materials in one request must be for the same CG.</div>
+          <div class="err" id="matErr">Please enter at least one material.</div>
+        </div>
+
+        <div class="field" data-key="materialStatus">
+          <label>Material Status</label>
+          <select id="materialStatus"></select>
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field" data-key="replacementNeeded">
+          <label>Replacement Needed?</label>
+          <select id="replacementNeeded"></select>
+          <div class="err">This field is required.</div>
+        </div>
+
+        <div class="field full" data-key="photos">
+          <label>Photos / Docs</label>
+          <div class="dropzone" id="dropzone">Click to add photos or documents (JPG, PNG, PDF)</div>
+          <input type="file" id="fileInput" accept="image/*,application/pdf" multiple class="hidden">
+          <div class="files" id="fileList"></div>
+          <div class="err">Please attach at least one photo.</div>
+        </div>
+
+        <div class="field full" data-key="notes">
+          <label>Additional Notes</label>
+          <textarea id="notes"></textarea>
+          <div class="err" id="notesErr">This field is required.</div>
+        </div>
+
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="submitBtn">Submit request</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card success hidden" id="successView">
+    <div>Request submitted</div>
+    <div class="num" id="successNum"></div>
+    <p>Purchasing has your request. A confirmation was sent to your email, and you'll get another one when it's completed or if Purchasing needs something from you.</p>
+    <button type="button" class="btn" id="newBtn">Submit another request</button>
+  </div>
+</main>
+
+<script>
+  const CONFIG = {
+    INTAKE_URL: "https://default23b218af029647fc815dbefe528d81.4a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/10/workflows/83fad15dfcb044c09843d3cb39a6a954/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=oe7shqPOO6N4alpv2HaeWj7FNskAL4YYV-XXLjS5LFA",
+    USER_SEARCH_URL: "https://default23b218af029647fc815dbefe528d81.4a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/c00a14af0ee043f0ba20a46a079bb13e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=m6UKc5KcGbpbuEpyXc3Ergp06x5AYZfCAG3w_6UaNO0",
+    MAX_IMAGE_SIDE: 1600,      // photos are resized before upload
+    MAX_FILES: 10
+  };
+
+  // ---- Lists (Kyle's "Lists" tab, exact values) ----
+  const LISTS = {
+    requestType: ["Install Date Change","Stock Check","ETA Update","Material Not in RFMS Product File","Material No Longer Needed","Claim","Other"],
+    city: ["Dallas","Houston","Austin","San Antonio"],
+    reasonCode: ["Builder Reselect","Wrong Material Ordered (EPS)","Wrong Material Shipped (Supplier)","Job Canceled","Overage","Damaged","Defective","Short Shipment","Builder Schedule Change","Other"],
+    materialStatus: ["Not Yet Ordered","Ordered - Not Shipped","Shipped","At Warehouse","Delivered to Job","Installed","Unknown"],
+    yesNo: ["Y","N"]
+  };
+
+  // ---- Field rules (Kyle's "Field Rules" tab). R = required, O = optional, - = hidden ----
+  // Order of types: IDC, Stock, ETA, NotInRFMS, NoLongerNeeded, Claim, Other
+  const RULES = {
+    needByDate:        ["R","O","R","O","R","R","O"],
+    reasonCode:        ["R","-","-","-","R","R","O"],
+    city:              ["R","R","R","R","R","R","R"],
+    homeAddress:       ["R","R","R","R","R","R","R"],
+    cg:                ["R","R","R","R","R","R","R"],
+    material:          ["R","R","R","R","R","R","R"],
+    qty:               ["O","R","O","O","R","R","O"],
+    materialStatus:    ["O","-","O","-","R","R","O"],
+    replacementNeeded: ["-","-","-","-","R","R","-"],
+    photos:            ["O","-","-","-","-","R","O"],
+    notes:             ["O","O","O","O","O","R","R"]
+  };
+  const NOTES_HINT = { "Claim": "Describe the issue", "Other": "Explain what you need" };
+
+  const $ = id => document.getElementById(id);
+  const state = { type: null, requester: null, files: [] };
+
+  function fillSelect(id, values){
+    const s = $(id);
+    s.innerHTML = '<option value="">Select…</option>' + values.map(v => `<option>${v}</option>`).join('');
+  }
+  fillSelect('reasonCode', LISTS.reasonCode);
+  fillSelect('city', LISTS.city);
+  fillSelect('materialStatus', LISTS.materialStatus);
+  fillSelect('replacementNeeded', LISTS.yesNo);
+
+  // ---- Request type pills ----
+  LISTS.requestType.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = t;
+    b.addEventListener('click', () => selectType(t, b));
+    $('typePills').appendChild(b);
+  });
+
+  function rule(key){ return state.type ? RULES[key][LISTS.requestType.indexOf(state.type)] : '-'; }
+
+  function selectType(t, btn){
+    state.type = t;
+    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === btn));
+    $('f_requestType').classList.remove('invalid');
+    $('detailsCard').classList.remove('hidden');
+    applyRules();
+  }
+
+  function applyRules(){
+    document.querySelectorAll('.field[data-key]').forEach(f => {
+      const r = rule(f.dataset.key);
+      f.classList.toggle('hidden', r === '-');
+      f.classList.remove('invalid');
+      const label = f.querySelector('label');
+      label.querySelectorAll('.req,.opt').forEach(e => e.remove());
+      label.insertAdjacentHTML('beforeend', r === 'R' ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>');
+    });
+    const q = rule('qty');
+    $('qtyHead').textContent = q === 'R' ? 'Qty *' : 'Qty (opt.)';
+    $('notes').placeholder = NOTES_HINT[state.type] || '';
+    $('notesErr').textContent = NOTES_HINT[state.type] ? NOTES_HINT[state.type] + ' (required).' : 'This field is required.';
+    if (!$('matRows').children.length) addMatRow();
+  }
+
+  // ---- Materials (multiple rows, same CG) ----
+  function addMatRow(){
+    const row = document.createElement('div');
+    row.className = 'mat-row';
+    row.innerHTML = '<input type="text" class="mat" placeholder="Product / SKU / Color"><input type="text" class="qty" placeholder="Qty"><button type="button" class="rm" title="Remove">×</button>';
+    row.querySelector('.rm').addEventListener('click', () => {
+      if ($('matRows').children.length > 1) row.remove(); else { row.querySelector('.mat').value=''; row.querySelector('.qty').value=''; }
+    });
+    $('matRows').appendChild(row);
+  }
+  $('addMat').addEventListener('click', addMatRow);
+
+  // ---- Requester autocomplete (Office 365 Users via flow) ----
+  let timer = null, reqId = 0;
+  const search = $('requesterSearch'), acList = $('acList');
+  function closeList(){ acList.innerHTML=''; acList.classList.remove('open'); }
+  function pickPerson(p){
+    state.requester = p;
+    $('requesterChipName').textContent = p.name;
+    $('requesterChip').classList.add('active');
+    search.classList.add('hidden');
+    $('f_requester').classList.remove('invalid');
+    closeList();
+  }
+  $('requesterChange').addEventListener('click', () => {
+    state.requester = null;
+    $('requesterChip').classList.remove('active');
+    search.classList.remove('hidden'); search.value=''; search.focus();
+  });
+  search.addEventListener('input', () => {
+    const q = search.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) { closeList(); return; }
+    timer = setTimeout(async () => {
+      const id = ++reqId;
+      try {
+        const res = await fetch(CONFIG.USER_SEARCH_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ query: q }) });
+        if (id !== reqId) return;
+        if (!res.ok) throw new Error();
+        const people = (await res.json() || []).filter(p => p && p.email);
+        acList.innerHTML = people.length ? '' : '<div class="ac-empty">No matches.</div>';
+        people.forEach(p => {
+          const d = document.createElement('div');
+          d.className = 'ac-item'; d.textContent = p.name;
+          d.addEventListener('mousedown', e => { e.preventDefault(); pickPerson(p); });
+          acList.appendChild(d);
+        });
+        acList.classList.add('open');
+      } catch {
+        acList.innerHTML = '<div class="ac-empty">Couldn\'t reach the directory. Try again.</div>';
+        acList.classList.add('open');
+      }
+    }, 300);
+  });
+  search.addEventListener('blur', () => setTimeout(closeList, 150));
+
+  // ---- Files (images resized in the browser) ----
+  $('dropzone').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', async e => {
+    for (const f of e.target.files) {
+      if (state.files.length >= CONFIG.MAX_FILES) break;
+      try { state.files.push(await readFile(f)); } catch { showBanner('Could not read ' + f.name + '.'); }
+    }
+    e.target.value = '';
+    renderFiles();
+  });
+  function renderFiles(){
+    $('fileList').innerHTML = '';
+    state.files.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'file';
+      d.innerHTML = `<span>${f.name}</span>`;
+      const b = document.createElement('button'); b.type='button'; b.className='linkbtn'; b.textContent='Remove';
+      b.addEventListener('click', () => { state.files.splice(i,1); renderFiles(); });
+      d.appendChild(b); $('fileList').appendChild(d);
+    });
+    if (state.files.length) $('dropzone').closest('.field').classList.remove('invalid');
+  }
+  function readFile(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      if (!file.type.startsWith('image/')) {
+        reader.onload = () => resolve({ name: file.name, contentBase64: reader.result.split(',')[1] });
+        reader.readAsDataURL(file);
+        return;
+      }
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, CONFIG.MAX_IMAGE_SIDE / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+          resolve({ name, contentBase64: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---- Validation + submit ----
+  function showBanner(msg){ const b=$('banner'); b.textContent=msg; b.className='banner error'; }
+  function val(id){ return $(id).value.trim(); }
+
+  function validate(){
+    let ok = true;
+    const bad = el => { el.classList.add('invalid'); ok = false; };
+    if (!state.type) { bad($('f_requestType')); return false; }
+    if (!state.requester) bad($('f_requester'));
+    const simple = { needByDate:'needByDate', reasonCode:'reasonCode', city:'city', cg:'cg', homeAddress:'homeAddress',
+                     materialStatus:'materialStatus', replacementNeeded:'replacementNeeded', notes:'notes' };
+    for (const [key, id] of Object.entries(simple)) {
+      const f = $(id).closest('.field');
+      f.classList.remove('invalid');
+      if (rule(key) === 'R' && !val(id)) bad(f);
+    }
+    const mats = materials();
+    const mf = $('f_materials'); mf.classList.remove('invalid');
+    if (!mats.length) { $('matErr').textContent = 'Please enter at least one material.'; bad(mf); }
+    else if (rule('qty') === 'R' && mats.some(m => !m.qty)) { $('matErr').textContent = 'Please enter a quantity for each material.'; bad(mf); }
+    const pf = $('dropzone').closest('.field'); pf.classList.remove('invalid');
+    if (rule('photos') === 'R' && !state.files.length) bad(pf);
+    return ok;
+  }
+  function materials(){
+    return [...document.querySelectorAll('.mat-row')]
+      .map(r => ({ material: r.querySelector('.mat').value.trim(), qty: r.querySelector('.qty').value.trim() }))
+      .filter(m => m.material);
+  }
+  const keep = (key, v) => rule(key) === '-' ? '' : v;
+
+  $('submitBtn').addEventListener('click', async () => {
+    $('banner').className = 'banner';
+    if (!validate()) { showBanner('Please complete the highlighted fields.'); return; }
+    const body = {
+      requestType: state.type,
+      requesterName: state.requester.name,
+      requesterEmail: state.requester.email,
+      needByDate: keep('needByDate', val('needByDate')),
+      reasonCode: keep('reasonCode', val('reasonCode')),
+      city: val('city'),
+      homeAddress: val('homeAddress'),
+      cg: val('cg'),
+      materials: materials().map(m => ({ material: m.material, qty: keep('qty', m.qty) })),
+      materialStatus: keep('materialStatus', val('materialStatus')),
+      replacementNeeded: keep('replacementNeeded', val('replacementNeeded')),
+      notes: keep('notes', val('notes')),
+      photos: rule('photos') === '-' ? [] : state.files
+    };
+    const btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Submitting…';
+    try {
+      const res = await fetch(CONFIG.INTAKE_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error();
+      $('successNum').textContent = data.requestNumber || '';
+      $('formView').classList.add('hidden');
+      $('successView').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    } catch {
+      showBanner('Your request could not be submitted. Please try again in a minute. If it keeps failing, contact Purchasing directly.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Submit request';
+    }
+  });
+
+  $('newBtn').addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>

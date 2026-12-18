@@ -169,6 +169,15 @@
           <div class="err" id="notesErr">This field is required.</div>
         </div>
 
+        <div class="field full">
+          <label for="emailUpdates">Email me</label>
+          <select id="emailUpdates">
+            <option>All status updates</option>
+            <option>Only when completed</option>
+          </select>
+          <div class="hint">You'll always get a confirmation email when you submit.</div>
+        </div>
+
       </div>
       <div class="actions">
         <button type="button" class="btn" id="submitBtn">Submit request</button>
@@ -427,6 +436,7 @@
       materialStatus: keep('materialStatus', val('materialStatus')),
       replacementNeeded: keep('replacementNeeded', val('replacementNeeded')),
       notes: keep('notes', val('notes')),
+      emailUpdates: val('emailUpdates'),
       photos: rule('photos') === '-' ? [] : state.files
     };
     const btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Submitting…';
